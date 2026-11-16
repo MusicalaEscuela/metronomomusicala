@@ -10,7 +10,7 @@
    servía el index.html viejo para siempre: había que entrar en incógnito para
    ver los cambios. */
 
-const VERSION = 'v5.3';
+const VERSION = 'v6.0';
 const CACHE   = 'metronomo-musicala-' + VERSION;
 
 // Se precargan los medios pesados; el código se toma de la red al vuelo.
@@ -20,6 +20,8 @@ const PRECACHE = [
   './styles.css',
   './script.js',
   './sounds.js',
+  './extras.js',
+  './vendor/qrcode.js',
   './manifest.json',
   './icon.svg',
   './bombo.wav',

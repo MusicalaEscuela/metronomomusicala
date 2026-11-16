@@ -1,0 +1,9 @@
+{
+  "appId": "com.musicala.metronomo",
+  "appName": "Metrónomo Musicala",
+  "webDir": "www",
+  "backgroundColor": "#0b0d12",
+  "android": {
+    "backgroundColor": "#0b0d12"
+  }
+}

@@ -994,3 +994,100 @@ html.fs-open, html.fs-open body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .fs-number.hit, .fs-number.hit.lvl2 { animation: none; }
 }
+
+/* ============================================================
+   v6 — Setlist, registro de práctica y compartir
+   ============================================================ */
+input.txt {
+  flex: 1 1 150px;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+input.txt:focus { border-color: var(--brand); }
+input.txt::placeholder { color: var(--text-dim); }
+
+.set-save, .set-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.set-nav .pat-btn { flex: 1 1 120px; }
+.set-save .pat-btn { flex: 0 0 auto; padding: 0 14px; }
+
+.set-list { list-style: none; display: grid; gap: 6px; margin: 0; padding: 0; }
+.set-list:empty { display: none; }
+.set-item { display: flex; gap: 6px; align-items: stretch; }
+.set-load {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 46px; padding: 6px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font-size: 14px; font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.set-load .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.set-load .meta { font-family: var(--mono); font-size: 12px; color: var(--text-mid); flex-shrink: 0; }
+.set-item.cur .set-load {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 18%, var(--surface2));
+}
+.set-mini {
+  width: 44px; flex-shrink: 0;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-mid);
+  font-size: 15px;
+  cursor: pointer;
+}
+.set-mini:hover, .set-load:hover { border-color: var(--border2); color: var(--text); }
+
+.log-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.log-stats > div {
+  display: grid; gap: 2px; justify-items: center;
+  padding: 10px 4px;
+  background: var(--surface2);
+  border-radius: 12px;
+}
+.log-stats b { font-family: var(--mono); font-size: 16px; color: var(--text); }
+.log-stats span { font-size: 11px; color: var(--text-dim); text-align: center; }
+.log-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 84px; }
+.log-bar { display: grid; grid-template-rows: 1fr auto; gap: 4px; justify-items: center; min-height: 0; }
+.log-bar i {
+  align-self: end;
+  width: 100%; min-height: 3px;
+  border-radius: 6px;
+  background: var(--surface3);
+}
+.log-bar.has i { background: linear-gradient(180deg, var(--brand), var(--brand-d)); }
+.log-bar span { font-size: 10px; color: var(--text-dim); text-transform: uppercase; }
+
+.share-dlg {
+  width: min(360px, calc(100vw - 32px));
+  margin: auto;
+  padding: 18px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+}
+.share-dlg[open] { display: grid; gap: 12px; }
+.share-dlg::backdrop { background: rgba(0,0,0,.6); }
+.share-dlg h2 { font-size: 16px; }
+.share-dlg input.txt { flex: none; width: 100%; font-family: var(--mono); font-size: 12px; }
+.share-qr { background: #fff; border-radius: 14px; padding: 10px; display: grid; place-items: center; }
+.share-qr svg { width: 100%; height: auto; max-width: 260px; display: block; }
+.share-qr:empty { display: none; }
+
+/* El contenido de <details> no hereda el gap de la tarjeta: se separa con margen. */
+.fold[open] > :not(summary) { margin-top: 12px; }
+.prow > .sw-text { font-size: 14px; }
+.set-nav .pat-btn, .set-save .pat-btn { height: auto; min-height: 42px; }
+.fold[open] > summary + * { margin-top: 0; }

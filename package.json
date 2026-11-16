@@ -1,0 +1,20 @@
+{
+  "name": "metronomo-musicala",
+  "version": "6.0.0",
+  "private": true,
+  "description": "Metrónomo Musicala: versión web (PWA) y APK de Android con Capacitor",
+  "scripts": {
+    "build": "node scripts/build-www.mjs",
+    "sync": "npm run build && npx cap sync android",
+    "studio": "npm run sync && npx cap open android",
+    "apk": "npm run sync && cd android && gradlew.bat assembleDebug"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.2",
+    "qrcode-generator": "^2.0.4"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/core": "^8.6.2"
+  }
+}

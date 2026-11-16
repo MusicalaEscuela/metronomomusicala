@@ -124,6 +124,13 @@ const intOf = (el, def, lo, hi) => clamp(parseInt(el.value) || def, lo, hi);
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+// Enganches con extras.js (vibración, modo silencioso, latencia, registro…).
+// Se consultan en cada tick, así que extras.js puede cargarse después.
+const fx         = () => window.metroFx;
+const fxLatency  = () => (window.metroFx && window.metroFx.latencyMs) || 0;   // ms
+const fxSilent   = () => !!(window.metroFx && window.metroFx.silent);
+const fxFlashAll = () => !!(window.metroFx && window.metroFx.flashAll);
+
 // ──────────────────────────────────────────────
 // Modelo de compás
 //  unit     = ticks de la figura del denominador (negra 12 · corchea 6)
@@ -702,8 +709,8 @@ $fsToggle.addEventListener('click', toggleMetronome);
 // Flash
 // ──────────────────────────────────────────────
 let flashTimer = null;
-function doFlash() {
-  if (!$flashChk.checked || reducedMotion.matches) return;
+function doFlash(force) {
+  if ((!force && !$flashChk.checked) || reducedMotion.matches) return;
   clearTimeout(flashTimer);
   $flashOverlay.classList.add('on');
   flashTimer = setTimeout(() => $flashOverlay.classList.remove('on'), 90);
@@ -738,7 +745,8 @@ function pendulumFrame() {
   rafId = requestAnimationFrame(pendulumFrame);
   rafSeen = true;
   if (reducedMotion.matches) return;
-  const now = actx.currentTime;
+  // Con audífonos Bluetooth el sonido llega tarde: la aguja se atrasa igual.
+  const now = actx.currentTime - fxLatency() / 1000;
   let cur = null;
   for (let i = pulseMarks.length - 1; i >= 0; i--) {
     if (pulseMarks[i].t <= now) { cur = pulseMarks[i]; break; }
@@ -818,15 +826,16 @@ function secPerTick() { return (60 / getBPM()) / getMeter().bpmTicks; }
 function scheduleTick(tick, bar, when) {
   const plan = barPlan;
   const spt  = secPerTick();
-  const uiDelay = Math.max(0, (when - actx.currentTime) * 1000);
+  const uiDelay = Math.max(0, (when - actx.currentTime) * 1000) + fxLatency();
 
   // ── Count-in ──
   if (countInLeft > 0) {
     const hit = clickMap.get(tick);
     if (hit && hit.pulse) {
-      synthCountIn(when, hit.pi === 0);
+      if (!fxSilent()) synthCountIn(when, hit.pi === 0);
       const p = plan.pulses[hit.pi];
       markPulse(when, p.len * spt, hit.pi % 2 === 1);
+      fx()?.pulse(hit.pi === 0 ? 2 : 1, uiDelay, p.len * spt, hit.pi === 0);
       setTimeout(() => { setActiveLed(hit.pi); showCountBeat(hit.pi); }, uiDelay);
     }
     return;
@@ -840,10 +849,12 @@ function scheduleTick(tick, bar, when) {
   if (hit && hit.pulse) {
     const p = plan.pulses[hit.pi];
     markPulse(when, p.len * spt, hit.pi % 2 === 1);
+    if (!muted) fx()?.pulse(accents[hit.pi] ?? 1, uiDelay, p.len * spt, isBar1);
     setTimeout(() => {
       setActiveLed(hit.pi);
+      if (!isBar1 && !muted && fxFlashAll() && (accents[hit.pi] ?? 1) > 0) doFlash(true);
       if (isBar1) {
-        doFlash();
+        doFlash(fxFlashAll() && !muted);
         $barCounter.textContent = String(bar + 1);
         $barCounter.classList.toggle('muted-bar', muted);
         $fsBar.textContent = String(bar + 1);
@@ -859,7 +870,8 @@ function scheduleTick(tick, bar, when) {
     setTimeout(() => renderCount(seqIdx, 'sub'), uiDelay);
   }
 
-  if (muted) return;   // gap click: silencio total, la cuenta sigue
+  if (muted) return;      // gap click: silencio total, la cuenta sigue
+  if (fxSilent()) return; // modo silencioso: solo vibración y luces
 
   // ── Clic del metrónomo (silenciado si hay groove activo) ──
   if (!patternTicks && !muteWhenIncompat && hit) {
@@ -942,6 +954,7 @@ function startMetronome() {
   syncFsToggle();
   pendulumStart();
   startScheduler();
+  fx()?.start();
 }
 
 function stopMetronome() {
@@ -959,6 +972,7 @@ function stopMetronome() {
   $barCounter.classList.remove('muted-bar');
   pendulumStop();
   stopScheduler();
+  fx()?.stop();
   if (tempoRampBase !== null) {
     $bpm.value = String(tempoRampBase);
     onBPMChanged();
@@ -1167,7 +1181,10 @@ window.addEventListener('keydown', e => {
   updateSliderFills();
   pendulumStop();   // deja el brazo en reposo
 
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  // Dentro del APK los archivos ya van empaquetados: no hace falta service worker.
+  const isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform
+                         && window.Capacitor.isNativePlatform());
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !isNativeApp) {
     // updateViaCache 'none': el navegador no sirve un sw.js viejo desde su caché HTTP.
     const hadController = !!navigator.serviceWorker.controller;
     let reloading = false;

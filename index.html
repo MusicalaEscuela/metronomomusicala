@@ -186,6 +186,29 @@
     </div>
   </section>
 
+  <!-- Modo silencioso -->
+  <section class="card" aria-label="Modo silencioso">
+    <h2 class="card-title">Modo silencioso</h2>
+    <div class="toggles">
+      <label class="switch">
+        <input type="checkbox" id="vibChk">
+        <span class="track"></span>
+        <span class="sw-text">Vibrar en cada pulso</span>
+      </label>
+      <label class="switch">
+        <input type="checkbox" id="silentChk">
+        <span class="track"></span>
+        <span class="sw-text">Sin sonido</span>
+      </label>
+      <label class="switch">
+        <input type="checkbox" id="flashAllChk">
+        <span class="track"></span>
+        <span class="sw-text">Destello en cada pulso</span>
+      </label>
+    </div>
+    <p class="subtext" id="vibNotice">Vibración larga en los acentos fuertes, corta en los normales y doble al empezar el compás.</p>
+  </section>
+
   <!-- Práctica -->
   <details class="card fold" aria-label="Herramientas de práctica">
     <summary class="card-title">Práctica <svg class="ic chev"><use href="#i-chev"/></svg></summary>
@@ -215,6 +238,30 @@
       </span>
     </div>
 
+    <div class="prow">
+      <span class="sw-text">Audífonos Bluetooth</span>
+      <span class="pfields">
+        atrasar luces y vibración
+        <input type="number" id="latencyMs" value="0" min="0" max="500" step="10" class="mini" aria-label="Compensación de latencia en milisegundos"> ms
+      </span>
+    </div>
+
+    <div class="prow">
+      <label class="switch">
+        <input type="checkbox" id="awakeChk" checked>
+        <span class="track"></span>
+        <span class="sw-text">Pantalla encendida mientras suena</span>
+      </label>
+    </div>
+
+    <div class="prow" id="bgRow" hidden>
+      <label class="switch">
+        <input type="checkbox" id="bgChk" checked>
+        <span class="track"></span>
+        <span class="sw-text">Seguir con la pantalla apagada</span>
+      </label>
+    </div>
+
     <p class="subtext">El gap click mantiene la cuenta en silencio: es el mejor test de estabilidad rítmica.</p>
   </details>
 
@@ -237,13 +284,52 @@
     <p class="subtext" id="patternNotice">Pista apagada.</p>
   </details>
 
+  <!-- Setlist -->
+  <details class="card fold" aria-label="Setlist">
+    <summary class="card-title">Setlist <svg class="ic chev"><use href="#i-chev"/></svg></summary>
+    <div class="set-save">
+      <input type="text" id="setName" class="txt" maxlength="40" placeholder="Nombre (ej. Vals lento)" aria-label="Nombre del ajuste">
+      <button class="pat-btn" id="setSave">Guardar actual</button>
+    </div>
+    <ol class="set-list" id="setList"></ol>
+    <div class="set-nav">
+      <button class="pat-btn" id="setPrev">◀ Anterior</button>
+      <button class="pat-btn" id="setNext">Siguiente ▶</button>
+    </div>
+    <div class="set-nav">
+      <button class="pat-btn" id="setShareCur">Compartir ajuste actual</button>
+      <button class="pat-btn" id="setShareAll">Compartir setlist</button>
+      <button class="pat-btn" id="setImport">Pegar enlace</button>
+    </div>
+    <p class="subtext" id="setNotice">Guarda tempo, compás, acentos y pista de cada canción y pasa de una a otra con un toque.</p>
+  </details>
+
+  <!-- Registro de práctica -->
+  <details class="card fold" aria-label="Registro de práctica">
+    <summary class="card-title">Registro de práctica <svg class="ic chev"><use href="#i-chev"/></svg></summary>
+    <div class="log-stats">
+      <div><b id="logToday">0 min</b><span>Hoy</span></div>
+      <div><b id="logWeek">0 min</b><span>Últimos 7 días</span></div>
+      <div><b id="logStreak">0</b><span>Días seguidos</span></div>
+    </div>
+    <div class="log-bars" id="logBars" aria-hidden="true"></div>
+    <div class="set-save">
+      <input type="text" id="logName" class="txt" maxlength="40" placeholder="Nombre del estudiante" aria-label="Nombre del estudiante">
+      <button class="pat-btn" id="logShare">Compartir resumen</button>
+    </div>
+    <div class="set-nav">
+      <button class="pat-btn" id="logClear">Borrar registro</button>
+    </div>
+    <p class="subtext" id="logNotice">Cuenta el tiempo que el metrónomo está sonando. Se guarda solo en este dispositivo.</p>
+  </details>
+
   <p class="hints">
     <kbd>Espacio</kbd> iniciar/detener · <kbd>↑</kbd><kbd>↓</kbd> ±1 · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> ±5 · <kbd>T</kbd> tap · <kbd>F</kbd> pantalla completa
   </p>
 
   <footer>
     <p>© 2025 Musicala · Escuela de Artes
-       <span class="build" id="buildTag">v5.1</span></p>
+       <span class="build" id="buildTag">v6.0</span></p>
   </footer>
 </div>
 
@@ -284,7 +370,22 @@
   </div>
 </div>
 
+<!-- Compartir por enlace / QR -->
+<dialog class="share-dlg" id="shareDlg" aria-labelledby="shareTitle">
+  <h2 id="shareTitle">Compartir</h2>
+  <div class="share-qr" id="shareQr"></div>
+  <input type="text" id="shareLink" class="txt" readonly aria-label="Enlace para compartir">
+  <div class="set-nav">
+    <button class="pat-btn" id="shareCopy">Copiar enlace</button>
+    <button class="pat-btn" id="shareSend">Enviar…</button>
+    <button class="pat-btn" id="shareClose">Cerrar</button>
+  </div>
+  <p class="subtext" id="shareNotice">Quien abra el enlace o escanee el código recibe estos ajustes.</p>
+</dialog>
+
 <script src="script.js"></script>
 <script src="sounds.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>
