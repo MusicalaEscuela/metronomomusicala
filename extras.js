@@ -39,6 +39,7 @@
   const $vibChk      = $('vibChk');
   const $silentChk   = $('silentChk');
   const $flashAllChk = $('flashAllChk');
+  const $vibForce    = $('vibForce');
   const $vibNotice   = $('vibNotice');
   const $latencyMs   = $('latencyMs');
   const $awakeChk    = $('awakeChk');
@@ -48,10 +49,11 @@
   const canVibrate = isNative || typeof navigator.vibrate === 'function';
 
   const prefs = Object.assign(
-    { vib: false, silent: false, flashAll: false, latency: 0, awake: true, bg: true },
+    { vib: false, vibForce: 3, silent: false, flashAll: false, latency: 0, awake: true, bg: true },
     store.get('metro-prefs', {})
   );
   if (!canVibrate) prefs.vib = false;
+  prefs.vibForce = clamp(parseInt(prefs.vibForce) || 3, 1, 4);
 
   const metroFx = {
     get silent()    { return prefs.silent; },
@@ -72,6 +74,8 @@
     $bgChk.checked       = prefs.bg;
     $bgRow.hidden        = !isNative;
     $vibChk.disabled     = !canVibrate;
+    $vibForce.value      = String(prefs.vibForce);
+    $vibForce.disabled   = !canVibrate || !prefs.vib;
 
     if (!canVibrate) {
       $vibNotice.textContent = 'Este dispositivo o navegador no permite vibrar (pasa en iPhone y en computadores). El destello sí funciona.';
@@ -84,7 +88,13 @@
 
   $vibChk.addEventListener('change', () => {
     prefs.vib = $vibChk.checked && canVibrate;
-    if (prefs.vib) buzz(0, 40, 200, false);   // confirma que el motor responde
+    if (prefs.vib) buzz(0, VIB_FORCE[prefs.vibForce].strong[0], VIB_FORCE[prefs.vibForce].strong[1], false);
+    savePrefs(); syncPrefsUI();
+  });
+  $vibForce.addEventListener('change', () => {
+    prefs.vibForce = clamp(parseInt($vibForce.value) || 3, 1, 4);
+    const f = VIB_FORCE[prefs.vibForce];
+    buzz(0, f.strong[0], f.strong[1], false);   // muestra de cómo se siente
     savePrefs(); syncPrefsUI();
   });
   $silentChk.addEventListener('change', () => { prefs.silent = $silentChk.checked; savePrefs(); syncPrefsUI(); });
@@ -107,6 +117,16 @@
   // ──────────────────────────────────────────────
   let vibTimers = [];
 
+  // Fuerza de la vibración: [duración en ms, amplitud 1-255] para el pulso
+  // normal y el acentuado. La duración es lo que más se nota: muchos teléfonos
+  // no dejan regular la amplitud y en ellos solo cambia el largo del golpe.
+  const VIB_FORCE = {
+    1: { normal: [20,  90], strong: [50,  180] },
+    2: { normal: [35, 160], strong: [80,  255] },
+    3: { normal: [55, 220], strong: [110, 255] },
+    4: { normal: [80, 255], strong: [150, 255] },
+  };
+
   function buzz(delayMs, duration, amplitude, double) {
     if (isNative) {
       nat('vibrate', { delay: Math.round(delayMs), duration: Math.round(duration), amplitude, double });
@@ -125,10 +145,14 @@
   function pulse(level, delayMs, durSec, isBar1) {
     if (!prefs.vib || level <= 0) return;
     const ms = durSec * 1000;
-    // El motor tarda en arrancar y frenar: nunca más del 40 % del pulso.
-    const dur = Math.max(12, Math.min(level === 2 ? 70 : 28, ms * 0.4));
-    const double = isBar1 && level === 2 && ms >= 400;
-    buzz(delayMs, double ? 40 : dur, level === 2 ? 255 : 110, double);
+    const f = VIB_FORCE[prefs.vibForce] || VIB_FORCE[3];
+    const [base, amp] = level === 2 ? f.strong : f.normal;
+    // El motor tarda en arrancar y frenar: nunca más de la mitad del pulso.
+    const dur  = Math.round(Math.max(12, Math.min(base, ms * 0.5)));
+    // Primer tiempo del compás: dos golpes, si caben con holgura en el pulso.
+    const each = Math.round(dur * 0.6);
+    const double = isBar1 && level === 2 && ms >= each * 2 + 170;
+    buzz(delayMs, double ? each : dur, amp, double);
   }
 
   function cancelVibration() {

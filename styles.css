@@ -1091,3 +1091,6 @@ input.txt::placeholder { color: var(--text-dim); }
 .prow > .sw-text { font-size: 14px; }
 .set-nav .pat-btn, .set-save .pat-btn { height: auto; min-height: 42px; }
 .fold[open] > summary + * { margin-top: 0; }
+
+.vib-force { padding: 2px 0 6px; flex-wrap: nowrap; }
+.vib-force select { width: auto; min-width: 130px; }

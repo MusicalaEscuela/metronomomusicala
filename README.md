@@ -10,7 +10,7 @@ Requiere Node, JDK 21 y Android Studio.
 ```
 npm install        # una sola vez
 npm run studio     # copia la web a www/, sincroniza y abre android/ en Android Studio
-npm run apk        # o compila directo: android/app/build/outputs/apk/debug/app-debug.apk
+npm run apk        # o compila directo: android/app/build/outputs/apk/debug/MetronomoMusicala-v6.1-debug.apk
 ```
 
 Después de cambiar cualquier archivo web hay que volver a correr `npm run sync` (o `studio` / `apk`) para que el APK lo reciba.

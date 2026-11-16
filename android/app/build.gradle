@@ -7,8 +7,10 @@ android {
         applicationId "com.musicala.metronomo"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "6.1"
+        // Nombre del APK: MetronomoMusicala-v6.1-debug.apk
+        setProperty("archivesBaseName", "MetronomoMusicala-v" + versionName)
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
